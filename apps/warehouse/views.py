@@ -128,7 +128,8 @@ class UnloadLocationPalletView(APIView):
     permission_classes = [IsAdminOrTechnician]
 
     def post(self, request, code: str):
-        serializer = UnloadPalletInputSerializer(data=request.data or {})
+        payload = {} if request.data in (None, "") else request.data
+        serializer = UnloadPalletInputSerializer(data=payload)
         serializer.is_valid(raise_exception=True)
 
         pallet, location, tx = unload_pallet_at_location(

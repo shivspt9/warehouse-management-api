@@ -66,13 +66,22 @@ class WarehouseLocationSerializer(serializers.ModelSerializer):
         return PalletSerializer(pallet).data if pallet else None
 
 
+class StrictPositiveIntegerField(serializers.IntegerField):
+    """IntegerField that rejects booleans and floats instead of coercing them."""
+
+    def to_internal_value(self, data):
+        if isinstance(data, (bool, float)):
+            raise serializers.ValidationError("Quantity must be a positive whole integer.")
+        return super().to_internal_value(data)
+
+
 class LoadPalletInputSerializer(serializers.Serializer):
     """Validated input schema for loading a pallet into a storage bay."""
 
     pallet_number = serializers.CharField(max_length=64, trim_whitespace=True)
     barcode = serializers.CharField(max_length=64, trim_whitespace=True)
     item_name = serializers.CharField(max_length=160, trim_whitespace=True)
-    quantity = serializers.IntegerField(min_value=1, max_value=1_000_000)
+    quantity = StrictPositiveIntegerField(min_value=1, max_value=1_000_000)
     location_code = serializers.CharField(max_length=4, trim_whitespace=True)
     notes = serializers.CharField(required=False, allow_blank=True, max_length=500, default="")
 

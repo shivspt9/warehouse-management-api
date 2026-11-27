@@ -1,6 +1,6 @@
 from decimal import Decimal, ROUND_HALF_UP
 
-from django.db import IntegrityError, transaction
+from django.db import IntegrityError, OperationalError, transaction
 from django.utils import timezone
 from rest_framework import status
 from rest_framework.exceptions import APIException, NotFound, ValidationError
@@ -210,6 +210,10 @@ def load_pallet(
             ) from exc
         raise ConflictError(
             detail="Concurrent modification detected while loading pallet. Please retry."
+        ) from exc
+    except OperationalError as exc:
+        raise ConflictError(
+            detail="Warehouse bay is busy with a concurrent operation. Please retry."
         ) from exc
 
 

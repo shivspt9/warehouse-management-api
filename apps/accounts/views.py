@@ -41,8 +41,13 @@ class LogoutView(APIView):
     permission_classes = [IsAuthenticatedActiveUser]
 
     def post(self, request):
-        refresh_token = request.data.get("refresh")
-        if refresh_token:
+        refresh_token = request.data.get("refresh") if isinstance(request.data, dict) else None
+        if refresh_token is not None:
+            if not isinstance(refresh_token, str) or not refresh_token.strip():
+                return Response(
+                    {"detail": "Invalid refresh token format."},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
             try:
                 token = RefreshToken(refresh_token)
                 token.blacklist()

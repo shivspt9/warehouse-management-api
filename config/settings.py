@@ -106,6 +106,7 @@ else:
             "NAME": BASE_DIR / "db.sqlite3",
             "OPTIONS": {
                 "timeout": 20,
+                "transaction_mode": "IMMEDIATE",
             },
         }
     }
@@ -126,6 +127,7 @@ USE_TZ = True
 
 STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
+STATIC_ROOT.mkdir(parents=True, exist_ok=True)
 STORAGES = {
     "staticfiles": {
         "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
