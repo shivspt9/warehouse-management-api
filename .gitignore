@@ -1,0 +1,16 @@
+# Python / Django
+__pycache__/
+*.py[cod]
+*$py.class
+*.sqlite3
+db.sqlite3
+.venv/
+venv/
+env/
+.env
+staticfiles/
+media/
+*.log
+.coverage
+htmlcov/
+.pytest_cache/

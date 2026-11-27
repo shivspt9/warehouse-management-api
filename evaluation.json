@@ -1,0 +1,42 @@
+{
+  "project_name": "GridSync Warehouse Management System API",
+  "stack": {
+    "language": "Python 3.12",
+    "framework": "Django 5.2 + Django REST Framework",
+    "auth": "JWT (djangorestframework-simplejwt with token blacklisting)",
+    "database_local": "SQLite",
+    "database_production": "PostgreSQL (via DATABASE_URL)"
+  },
+  "warehouse_model": {
+    "grid": "5x5 (Columns A-E, Rows 1-5)",
+    "transfer_point": "A1",
+    "storage_locations": 24,
+    "max_pallets_per_storage_location": 1
+  },
+  "roles": ["ADMIN", "TECHNICIAN", "AUDITOR"],
+  "api_endpoints": [
+    "GET /api/health/",
+    "POST /api/auth/login/",
+    "POST /api/auth/refresh/",
+    "POST /api/auth/logout/",
+    "GET /api/auth/me/",
+    "GET /api/users/",
+    "POST /api/users/",
+    "PATCH /api/users/{id}/",
+    "DELETE /api/users/{id}/",
+    "POST /api/users/{id}/reset-password/",
+    "GET /api/locations/",
+    "GET /api/locations/{code}/",
+    "POST /api/locations/{code}/unload/",
+    "GET /api/pallets/",
+    "POST /api/pallets/load/",
+    "POST /api/pallets/{id}/unload/",
+    "GET /api/transactions/",
+    "GET /api/dashboard/",
+    "GET /api/dashboard/history/",
+    "GET /api/shuttles/",
+    "PATCH /api/shuttles/{id}/"
+  ],
+  "seed_command": "python manage.py seed_wms",
+  "test_command": "python manage.py test -v 2"
+}

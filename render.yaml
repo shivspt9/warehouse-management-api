@@ -1,0 +1,49 @@
+databases:
+  - name: wms-postgres
+    plan: free
+    databaseName: wms_db
+    user: wms_user
+
+services:
+  - type: web
+    name: warehouse-management-api
+    runtime: python
+    plan: free
+    buildCommand: "./build.sh"
+    startCommand: "gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --threads 4"
+    healthCheckPath: "/api/health/"
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.10"
+      - key: DEBUG
+        value: "False"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: wms-postgres
+          property: connectionString
+      - key: ALLOWED_HOSTS
+        value: ".onrender.com"
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false
+      - key: CSRF_TRUSTED_ORIGINS
+        sync: false
+      - key: SEED_ADMIN_USERNAME
+        value: "admin"
+      - key: SEED_ADMIN_EMAIL
+        value: "admin@wms-demo.local"
+      - key: SEED_ADMIN_PASSWORD
+        sync: false
+      - key: SEED_TECH_USERNAME
+        value: "technician"
+      - key: SEED_TECH_EMAIL
+        value: "tech@wms-demo.local"
+      - key: SEED_TECH_PASSWORD
+        sync: false
+      - key: SEED_AUDITOR_USERNAME
+        value: "auditor"
+      - key: SEED_AUDITOR_EMAIL
+        value: "auditor@wms-demo.local"
+      - key: SEED_AUDITOR_PASSWORD
+        sync: false
