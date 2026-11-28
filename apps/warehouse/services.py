@@ -227,69 +227,74 @@ def unload_pallet_at_location(
     ensure_warehouse_grid_initialized()
     clean_code = location_code.strip().upper()
 
-    with transaction.atomic():
-        location = (
-            WarehouseLocation.objects.select_for_update()
-            .filter(code=clean_code)
-            .first()
-        )
-        if location is None:
-            raise NotFound(detail=f"Warehouse location '{clean_code}' does not exist.")
+    try:
+        with transaction.atomic():
+            location = (
+                WarehouseLocation.objects.select_for_update()
+                .filter(code=clean_code)
+                .first()
+            )
+            if location is None:
+                raise NotFound(detail=f"Warehouse location '{clean_code}' does not exist.")
 
-        if location.location_type == LocationType.TRANSFER_POINT:
-            raise ValidationError(
-                {
-                    "location_code": (
-                        "Location A1 is a transient transfer point and does not hold stored pallets."
-                    )
-                }
+            if location.location_type == LocationType.TRANSFER_POINT:
+                raise ValidationError(
+                    {
+                        "location_code": (
+                            "Location A1 is a transient transfer point and does not hold stored pallets."
+                        )
+                    }
+                )
+
+            pallet = (
+                Pallet.objects.select_for_update()
+                .filter(location=location, is_active=True)
+                .first()
+            )
+            if pallet is None or location.status != LocationStatus.OCCUPIED:
+                raise ConflictError(detail=f"Location {clean_code} is currently empty.")
+
+            now = timezone.now()
+            pallet.is_active = False
+            pallet.location = None
+            pallet.unloaded_by = user
+            pallet.unloaded_by_username = user.username
+            pallet.unloaded_at = now
+            pallet.save(
+                update_fields=[
+                    "is_active",
+                    "location",
+                    "unloaded_by",
+                    "unloaded_by_username",
+                    "unloaded_at",
+                    "updated_at",
+                ]
             )
 
-        pallet = (
-            Pallet.objects.select_for_update()
-            .filter(location=location, is_active=True)
-            .first()
-        )
-        if pallet is None or location.status != LocationStatus.OCCUPIED:
-            raise ConflictError(detail=f"Location {clean_code} is currently empty.")
+            location.status = LocationStatus.EMPTY
+            location.save(update_fields=["status", "updated_at"])
 
-        now = timezone.now()
-        pallet.is_active = False
-        pallet.location = None
-        pallet.unloaded_by = user
-        pallet.unloaded_by_username = user.username
-        pallet.unloaded_at = now
-        pallet.save(
-            update_fields=[
-                "is_active",
-                "location",
-                "unloaded_by",
-                "unloaded_by_username",
-                "unloaded_at",
-                "updated_at",
-            ]
-        )
+            tx = WarehouseTransaction.objects.create(
+                action=TransactionAction.UNLOAD,
+                pallet=pallet,
+                pallet_number=pallet.pallet_number,
+                barcode=pallet.barcode,
+                item_name=pallet.item_name,
+                quantity=pallet.quantity,
+                location=location,
+                location_code=location.code,
+                performed_by=user,
+                performed_by_username=user.username,
+                notes=notes,
+                created_at=now,
+            )
 
-        location.status = LocationStatus.EMPTY
-        location.save(update_fields=["status", "updated_at"])
-
-        tx = WarehouseTransaction.objects.create(
-            action=TransactionAction.UNLOAD,
-            pallet=pallet,
-            pallet_number=pallet.pallet_number,
-            barcode=pallet.barcode,
-            item_name=pallet.item_name,
-            quantity=pallet.quantity,
-            location=location,
-            location_code=location.code,
-            performed_by=user,
-            performed_by_username=user.username,
-            notes=notes,
-            created_at=now,
-        )
-
-        sync_today_occupancy_snapshot(increment_unload=True)
-        return pallet, location, tx
+            sync_today_occupancy_snapshot(increment_unload=True)
+            return pallet, location, tx
+    except OperationalError as exc:
+        raise ConflictError(
+            detail="Warehouse bay is busy with a concurrent operation. Please retry."
+        ) from exc
 
 
 def get_warehouse_summary() -> dict:

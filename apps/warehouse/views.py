@@ -161,7 +161,8 @@ class UnloadPalletByIdView(APIView):
         if pallet is None or pallet.location is None:
             raise NotFound(detail="Active pallet not found.")
 
-        serializer = UnloadPalletInputSerializer(data=request.data or {})
+        payload = {} if request.data in (None, "") else request.data
+        serializer = UnloadPalletInputSerializer(data=payload)
         serializer.is_valid(raise_exception=True)
 
         unloaded_pallet, location, tx = unload_pallet_at_location(
