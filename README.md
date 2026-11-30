@@ -2,6 +2,12 @@
 
 Django REST Framework backend for the GridSync 5×5 Warehouse Management System.
 
+## Live Deployment Links
+
+- **Live Backend API (Vercel):** https://warehouse-management-api-lake.vercel.app
+- **API Health Check:** https://warehouse-management-api-lake.vercel.app/api/health/
+- **Live Frontend UI (Vercel):** https://warehouse-management-ui-gamma.vercel.app
+
 ## Requirements & Python Version
 
 - **Python**: 3.12 (tested on Python 3.12.10)
