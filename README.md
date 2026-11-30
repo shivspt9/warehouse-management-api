@@ -95,3 +95,9 @@ python manage.py runserver 127.0.0.1:8000
 ```bash
 python manage.py test -v 2
 ```
+
+## Deploy to Render
+
+Deploy this repository as a Render Blueprint:
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/shivspt9/warehouse-management-api)
